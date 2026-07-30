@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: poliza-api
+
+  datasource:
+    url: jdbc:h2:mem:polizasdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+    defer-datasource-initialization: true
+    show-sql: false
+
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+app:
+  security:
+    api-key-header: x-api-key
+    api-key: "123456"
+  core:
+    mock-url: http://localhost:8080/core-mock/evento
+  renovacion:
+    ipc-por-defecto: 0.0532
+
+logging:
+  level:
+    com.seguros.polizas: DEBUG
