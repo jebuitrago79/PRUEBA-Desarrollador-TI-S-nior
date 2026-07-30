@@ -29,8 +29,13 @@ import jakarta.servlet.http.HttpServletResponse;
 @Component
 public class ApiKeyFilter extends OncePerRequestFilter {
 
-    /** Rutas de operación y diagnóstico, fuera del contrato de negocio. */
-    private static final List<String> RUTAS_EXENTAS = List.of("/actuator", "/h2-console");
+    /**
+     * Rutas de operación, diagnóstico y documentación: no forman parte del contrato de
+     * negocio y no exponen datos. Swagger debe quedar exento o la propia página de
+     * documentación respondería 401 y no habría forma de cargarla en el navegador.
+     */
+    private static final List<String> RUTAS_EXENTAS =
+            List.of("/actuator", "/h2-console", "/swagger-ui", "/v3/api-docs");
 
     private final String nombreCabecera;
     private final String apiKeyEsperada;

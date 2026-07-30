@@ -46,6 +46,8 @@ java -jar target\poliza-api-0.0.1-SNAPSHOT.jar
 
 Recursos auxiliares:
 
+- **Swagger UI: `http://localhost:8080/swagger-ui.html`** — la forma más rápida de probar la API
+- Especificación OpenAPI: `http://localhost:8080/v3/api-docs`
 - Consola H2: `http://localhost:8080/h2-console`
   (JDBC URL `jdbc:h2:mem:polizasdb`, usuario `sa`, contraseña vacía)
 - Health check: `http://localhost:8080/actuator/health`
@@ -89,7 +91,21 @@ Valores válidos: `tipo` ∈ {`INDIVIDUAL`, `COLECTIVA`} · `estado` ∈ {`VIGEN
 
 ## 5. Ejemplos de consumo
 
-### 5.1 Linux / macOS / Git Bash
+Una API REST no tiene interfaz propia: devuelve JSON para que lo consuma otro programa. Para
+probarla hay tres caminos, y el primero es el más cómodo.
+
+### 5.1 Swagger UI (recomendado)
+
+Con la aplicación arriba, abra `http://localhost:8080/swagger-ui.html`.
+
+1. Pulse **Authorize** (arriba a la derecha).
+2. Escriba `123456` y confirme. La llave queda aplicada a todas las operaciones.
+3. Despliegue cualquier endpoint → **Try it out** → **Execute**.
+
+La página se sirve sin exigir la API key —es documentación, no datos—, pero las peticiones que
+lanza sí la envían. Sin el paso 2, toda ejecución responde `401`.
+
+### 5.2 Linux / macOS / Git Bash
 
 ```bash
 API=http://localhost:8080/api/v1
@@ -129,11 +145,11 @@ curl -X POST -H "$KEY" -H "Content-Type: application/json" \
      "http://localhost:8080/core-mock/evento"
 ```
 
-### 5.2 Windows PowerShell
+### 5.3 Windows PowerShell
 
 Windows PowerShell 5.1 no escapa las comillas al pasar argumentos a un ejecutable nativo:
 `curl.exe -d '{"ipc":0.08}'` llega al servidor como `{ipc:0.08}` y la API responde `400`.
-Use `Invoke-RestMethod`, que no tiene ese problema:
+Use Swagger UI (5.1) o `Invoke-RestMethod`, que no tienen ese problema:
 
 ```powershell
 $api     = "http://localhost:8080/api/v1"
@@ -329,7 +345,9 @@ restaura este estado.
 | `mvnw no se reconoce como un comando` | Se ejecutó desde otra carpeta o sin `.\` | Sitúese donde está `pom.xml` y use `.\mvnw.cmd` |
 | `JAVA_HOME not found` / `Unsupported class file major version` | JDK ausente o inferior a 17 | `java -version` debe reportar 17 o superior |
 | `401` con la llave puesta | El nombre de la cabecera no coincide | Debe ser exactamente `x-api-key`, sin espacios alrededor del valor |
-| `400 "El JSON enviado no se pudo interpretar"` en PowerShell | PowerShell 5.1 elimina las comillas del `-d` | Use `Invoke-RestMethod` o `--data-binary "@archivo.json"` (ver 5.2) |
+| `400 "El JSON enviado no se pudo interpretar"` en PowerShell | PowerShell 5.1 elimina las comillas del `-d` | Use Swagger UI, `Invoke-RestMethod` o `--data-binary "@archivo.json"` (ver 5.1 y 5.3) |
+| Swagger UI responde `401` al ejecutar | No se pulsó **Authorize** | Ingrese la llave `123456` en Authorize antes de ejecutar |
+| La página de Swagger no carga (`401`) | El filtro de API key no exime sus rutas | `RUTAS_EXENTAS` en `ApiKeyFilter` debe incluir `/swagger-ui` y `/v3/api-docs` |
 | `415 Unsupported Media Type` | Falta `Content-Type: application/json` | Agregue la cabecera en los POST con cuerpo |
 | `502 Error de integración con el CORE` | El mock no responde | Verifique que `app.core.mock-url` apunte al puerto en que arrancó la aplicación |
 | Los datos vuelven al estado inicial | H2 es en memoria | Es el comportamiento esperado: cada reinicio recarga `data.sql` |
@@ -340,8 +358,8 @@ restaura este estado.
 
 ## 14. Alcance
 
-Se implementó lo que pide el Módulo 2 y nada más. Elementos del Módulo 1 que **no** entran aquí y
-por qué:
+Se implementó lo que pide el Módulo 2, más Swagger UI como apoyo para revisar y probar la API sin
+herramientas externas. Elementos del Módulo 1 que **no** entran aquí y por qué:
 
 - **Paginación** en el listado: el enunciado pide listar por tipo y estado; con el volumen de datos
   de prueba, paginar solo añadiría ruido al contrato.
